@@ -1,0 +1,13 @@
+# 忽略规则（给 GitHub / Vercel 用）
+node_modules/
+public/
+db.json
+.deploy_git/
+*.log
+.DS_Store
+Thumbs.db
+preview.png
+
+# 本地私密配置（如果以后放 LeanCloud 密钥之类，别提交）
+.env
+.env.local

@@ -1,0 +1,172 @@
+/* ============================================
+   尸尸大王的小站 —— 二次元萌系补丁
+   仅做视觉增强，不改动 Butterfly 结构
+   ============================================ */
+
+:root {
+  --moe-pink: #ff7eb3;
+  --moe-pink-deep: #ff5c9d;
+  --moe-pink-soft: #ffd3e3;
+  --moe-pink-mist: #fff0f6;
+  --moe-ink: #4a3b43;
+}
+
+/* ---------- 背景：粉雾渐变 ---------- */
+body {
+  background: #fff7fa !important;
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(255, 182, 213, 0.40), transparent 42%),
+    radial-gradient(circle at 90% 6%, rgba(255, 214, 235, 0.55), transparent 38%),
+    radial-gradient(circle at 78% 88%, rgba(255, 196, 222, 0.32), transparent 46%),
+    radial-gradient(circle at 20% 92%, rgba(213, 234, 255, 0.30), transparent 40%) !important;
+  background-attachment: fixed !important;
+}
+
+/* ---------- 卡片：圆角 + 粉色柔光 ---------- */
+#page,
+.card-widget,
+.recent-post-item,
+#aside-content .card-widget,
+#post-info .post-title,
+.post-content,
+#pagination .page-number,
+#pagination .extend {
+  border-radius: 18px !important;
+}
+
+.recent-post-item,
+.card-widget {
+  border: 1px solid rgba(255, 179, 207, 0.50) !important;
+  box-shadow: 0 6px 22px rgba(255, 126, 179, 0.14) !important;
+  transition: transform 0.32s ease, box-shadow 0.32s ease !important;
+  overflow: hidden;
+}
+
+.recent-post-item:hover,
+#aside-content .card-widget:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(255, 126, 179, 0.26) !important;
+}
+
+/* ---------- 标题：加一点描边与装饰 ---------- */
+#site-title {
+  font-weight: 800 !important;
+  letter-spacing: 1px;
+  text-shadow:
+    0 0 10px rgba(255, 182, 213, 0.95),
+    0 0 24px rgba(255, 126, 179, 0.55) !important;
+}
+
+#site-subtitle,
+#subtitle {
+  color: #fff !important;
+  text-shadow: 0 2px 8px rgba(255, 92, 157, 0.75);
+}
+
+/* 文章主标题加个小爱心前缀 */
+.recent-post-item .article-title::before,
+.card-widget .item-headline::before {
+  content: "♡ ";
+  color: var(--moe-pink-deep);
+}
+
+/* ---------- 导航栏：毛玻璃粉 ---------- */
+#nav {
+  background: rgba(255, 240, 247, 0.72) !important;
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  box-shadow: 0 2px 14px rgba(255, 126, 179, 0.16);
+}
+
+#nav .site-name,
+#nav a {
+  color: var(--moe-ink) !important;
+  font-weight: 600;
+}
+
+#nav a:hover {
+  color: var(--moe-pink-deep) !important;
+}
+
+/* ---------- 按钮 ---------- */
+#pagination .page-number,
+#pagination .extend,
+button,
+.button {
+  border-radius: 999px !important;
+}
+
+#pagination .page-number.current {
+  background: linear-gradient(135deg, #ffb3d1, #ff7eb3) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(255, 126, 179, 0.45);
+}
+
+/* ---------- 正文排版：更软更圆 ---------- */
+.post-content,
+#article-container {
+  font-size: 16px;
+  line-height: 1.9;
+  letter-spacing: 0.4px;
+}
+
+#article-container h1,
+#article-container h2,
+#article-container h3 {
+  color: var(--moe-pink-deep);
+}
+
+#article-container blockquote {
+  border-left: 4px solid var(--moe-pink);
+  background: var(--moe-pink-mist);
+  border-radius: 0 14px 14px 0;
+}
+
+#article-container code {
+  border-radius: 6px;
+}
+
+/* ---------- 滚动条：粉色小腰带 ---------- */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ffc2da, #ff7eb3);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: #fff2f7;
+}
+
+/* ---------- 选中文字 ---------- */
+::selection {
+  background: #ffc0d9 !important;
+  color: #fff !important;
+}
+
+/* ---------- 页脚 ---------- */
+#footer {
+  background: linear-gradient(180deg, transparent, rgba(255, 214, 235, 0.55)) !important;
+  color: #8a6a78 !important;
+}
+
+/* ---------- 鼠标指针：小粉心 ---------- */
+body {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M14 24C14 24 3 17.2 3 9.9 3 6.1 5.8 3.5 9 3.5c2 0 3.8 1 5 2.7 1.2-1.7 3-2.7 5-2.7 3.2 0 6 2.6 6 6.4C25 17.2 14 24 14 24z' fill='%23ff7eb3' stroke='%23ffffff' stroke-width='1.6'/></svg>") 6 4, auto;
+}
+
+a,
+button,
+.page-number,
+#pagination .extend {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 28 28'><path d='M14 24C14 24 3 17.2 3 9.9 3 6.1 5.8 3.5 9 3.5c2 0 3.8 1 5 2.7 1.2-1.7 3-2.7 5-2.7 3.2 0 6 2.6 6 6.4C25 17.2 14 24 14 24z' fill='%23ff5c9d' stroke='%23ffffff' stroke-width='2'/></svg>") 7 5, pointer;
+}
+
+/* ---------- 小屏适配：看板娘别挡住正文 ---------- */
+@media screen and (max-width: 768px) {
+  #live2d-widget {
+    transform: scale(0.7);
+    transform-origin: left bottom;
+    opacity: 0.85;
+  }
+}
