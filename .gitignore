@@ -17,3 +17,4 @@ _assets_tmp/
 .admin_pat
 .vercel_token
 .waline_token
+.vercel/

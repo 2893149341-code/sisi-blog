@@ -1,19 +1,14 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/static-build",
-      "config": { "distDir": "public" }
-    },
-    {
-      "src": "api/waline.js",
-      "use": "@vercel/node"
+  "buildCommand": "npm run build",
+  "functions": {
+    "api/waline.js": {
+      "maxDuration": 10
     }
-  ],
-  "routes": [
-    { "src": "/waline-api/(.*)", "dest": "/api/waline?wp=$1" },
-    { "src": "/api/waline", "dest": "/api/waline" },
-    { "src": "/(.*)", "dest": "/$1" }
+  },
+  "rewrites": [
+    {
+      "source": "/waline-api/(.*)",
+      "destination": "/api/waline?wp=$1"
+    }
   ]
 }
