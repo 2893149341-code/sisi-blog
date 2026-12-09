@@ -1,20 +1,19 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "npm install",
-  "buildCommand": "npm run build",
-  "outputDirectory": "public",
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "functions": {
-    "api/waline.js": {
-      "maxDuration": 10
-    }
-  },
-  "rewrites": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/waline-api/(.*)",
-      "destination": "/api/waline?wp=$1"
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": { "distDir": "public" }
+    },
+    {
+      "src": "api/waline.js",
+      "use": "@vercel/node"
     }
+  ],
+  "routes": [
+    { "src": "/waline-api/(.*)", "dest": "/api/waline?wp=$1" },
+    { "src": "/api/waline", "dest": "/api/waline" },
+    { "src": "/(.*)", "dest": "/$1" }
   ]
 }
