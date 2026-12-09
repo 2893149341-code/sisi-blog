@@ -30,6 +30,8 @@ module.exports = (req, res) => {
           stack: initError && initError.stack ? String(initError.stack).split('\n').slice(0, 4) : null,
           env: {
             GITHUB_TOKEN: !!process.env.GITHUB_TOKEN,
+            DEBUG_TEST: process.env.DEBUG_TEST || null,
+            keys: Object.keys(process.env).filter((k) => /GITHUB|JWT|WALINE|DEBUG|VERCEL_ENV/.test(k)),
             GITHUB_REPO: process.env.GITHUB_REPO || null,
             GITHUB_PATH: process.env.GITHUB_PATH || null,
             JWT_TOKEN: !!process.env.JWT_TOKEN,
