@@ -43,12 +43,12 @@ layout:
 
 # Social Links 社交链接
 social:
-  github: https://github.com/forever218
+  github: https://github.com/2893149341-code
 #  twitter: https://twitter.com/yourusername
 #  instagram: https://instagram.com/yourusername
 #  linkedin: https://linkedin.com/in/yourusername
   email: mailto:3316703158@qq.com
-  bilibili: https://space.bilibili.com/82657269
+
 
 # Navigation Menu 导航菜单
 menu:
@@ -60,7 +60,7 @@ menu:
   友链: /link/
   "Language": "#lang-switch" # 语言切换菜单项
   网站:
-    示例网站: https://example.com
+     GitHub: https://github.com/2893149341-code
 
 
 # Header 头部
