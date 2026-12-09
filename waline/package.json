@@ -1,0 +1,9 @@
+{
+  "name": "sisi-waline",
+  "private": true,
+  "version": "1.0.0",
+  "description": "尸尸大王的小站 - Waline 评论服务端（数据存 GitHub 仓库，不用 LeanCloud）",
+  "dependencies": {
+    "@waline/vercel": "latest"
+  }
+}

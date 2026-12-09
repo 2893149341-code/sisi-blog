@@ -211,7 +211,11 @@ author_card:
 # 例如twikoo的部署请参考https://twikoo.js.org/quick-start.html
 comments:
   enable: true
-  type: giscus  # disqus, gitalk, valine, twikoo, giscus
+  type: giscus  # disqus, gitalk, valine, twikoo, giscus, waline
+  # Waline：访客不用登录就能评论（填昵称即可，QQ 邮箱自动出 QQ 头像）
+  # 把 waline/ 目录单独部署到 Vercel 后，把地址填到下面 server_url，再把上面的 type 改成 waline
+  waline:
+    server_url: ""
   # Giscus：评论存在 GitHub Discussions 里，不用注册任何第三方服务
   giscus:
     repo: "2893149341-code/sisi-blog"

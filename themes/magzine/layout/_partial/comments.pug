@@ -50,6 +50,25 @@ if theme.comments && theme.comments.enable
           serverURLs: '#{theme.comments.server_urls || ""}'
         });
 
+    when 'waline'
+      #waline-comments
+      link(rel="stylesheet", href="https://unpkg.com/@waline/client@v3/dist/waline.css")
+      script(type="module").
+        import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+        init({
+          el: '#waline',
+          serverURL: '#{theme.comments.waline.server_url}',
+          lang: 'zh-CN',
+          locale: { placeholder: '说点什么吧，填个昵称就能发～' },
+          avatar: 'https://cravatar.cn/avatar/',
+          requiredMeta: ['nick'],
+          meta: ['nick', 'mail', 'link'],
+          login: 'disable',
+          pageview: false,
+          comment: false,
+          dark: 'html[data-theme="dark"]',
+        });
+
     when 'giscus'
       #giscus-comments
       .giscus
