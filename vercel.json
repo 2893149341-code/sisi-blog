@@ -5,5 +5,16 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "functions": {
+    "api/waline.js": {
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/waline-api/(.*)",
+      "destination": "/api/waline?wp=$1"
+    }
+  ]
 }

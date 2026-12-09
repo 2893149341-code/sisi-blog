@@ -15,3 +15,5 @@ preview-*.png
 _assets_tmp/
 
 .admin_pat
+.vercel_token
+.waline_token
