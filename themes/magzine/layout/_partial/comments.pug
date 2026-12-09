@@ -104,7 +104,7 @@ if theme.comments && theme.comments.enable
         #sisi-comments .sc-title{font-size:18px;font-weight:600;margin:0 0 14px;color:#ff5c9d}
         #sisi-comments .sc-form{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
         #sisi-comments .sc-row{display:flex;gap:10px;flex-wrap:wrap}
-        #sisi-comments input,#sisi-comments textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(255,121,178,.45);border-radius:10px;background:rgba(255,255,255,.65);color:#333;font-size:14px;outline:none;font-family:inherit}
+        #sisi-comments input,#sisi-comments textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(255,121,178,.5);border-radius:10px;background:#fff;color:#333;font-size:14px;outline:none;font-family:inherit}
         #sisi-comments input:focus,#sisi-comments textarea:focus{border-color:#ff5c9d;box-shadow:0 0 0 3px rgba(255,92,157,.12)}
         #sisi-comments textarea{min-height:96px;resize:vertical}
         #sisi-comments .sc-send{align-self:flex-start;padding:9px 26px;border:none;border-radius:20px;background:linear-gradient(135deg,#ff9ec4,#ff5c9d);color:#fff;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(255,92,157,.35);transition:.2s}
@@ -117,8 +117,9 @@ if theme.comments && theme.comments.enable
         #sisi-comments .sc-meta{font-size:12px;color:#999;margin-bottom:3px}
         #sisi-comments .sc-meta b{color:#ff5c9d;font-size:13px;margin-right:6px}
         #sisi-comments .sc-text{white-space:pre-wrap;word-break:break-word;color:#444;line-height:1.65}
+        #sisi-comments ::placeholder{color:#bbb}
         #sisi-comments .sc-empty{color:#aaa;font-size:14px;padding:10px 0}
-        html[data-theme="dark"] #sisi-comments input,html[data-theme="dark"] #sisi-comments textarea{background:rgba(60,60,60,.6);color:#eee;border-color:rgba(255,121,178,.35)}
+        
         html[data-theme="dark"] #sisi-comments .sc-text{color:#ccc}
       script.
         (function () {
