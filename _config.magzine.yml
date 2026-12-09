@@ -211,9 +211,10 @@ author_card:
 # 例如twikoo的部署请参考https://twikoo.js.org/quick-start.html
 comments:
   enable: true
-  type: waline  # disqus, gitalk, valine, twikoo, giscus, waline
-  # Waline：访客不用登录就能评论（填昵称即可，QQ 邮箱自动出 QQ 头像）
-  # 把 waline/ 目录单独部署到 Vercel 后，把地址填到下面 server_url，再把上面的 type 改成 waline
+  type: custom  # disqus, gitalk, valine, twikoo, giscus, custom(自己写的极简评论)
+  # custom：本站自带的极简评论，存 GitHub 仓库，访客填昵称就能发，不用注册
+  custom:
+    api_url: "/comments-api"
   waline:
     server_url: "https://www.xn--psso1eqda0790aqzd33i.cn/waline-api"
   # Giscus：评论存在 GitHub Discussions 里，不用注册任何第三方服务

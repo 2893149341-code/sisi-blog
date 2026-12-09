@@ -1,14 +1,18 @@
 {
   "buildCommand": "npm run build",
   "functions": {
-    "api/waline.js": {
+    "api/comments.js": {
       "maxDuration": 10
     }
   },
   "rewrites": [
     {
-      "source": "/waline-api/(.*)",
-      "destination": "/api/waline?wp=$1"
+      "source": "/comments-api",
+      "destination": "/api/comments"
+    },
+    {
+      "source": "/comments-api/(.*)",
+      "destination": "/api/comments"
     }
   ]
 }

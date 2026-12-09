@@ -97,6 +97,102 @@ if theme.comments && theme.comments.enable
           if (box) box.appendChild(s);
         })();
 
+    when 'custom'
+      #sisi-comments
+      style.
+        #sisi-comments{max-width:720px;margin:0 auto;font-size:15px}
+        #sisi-comments .sc-title{font-size:18px;font-weight:600;margin:0 0 14px;color:#ff5c9d}
+        #sisi-comments .sc-form{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+        #sisi-comments .sc-row{display:flex;gap:10px;flex-wrap:wrap}
+        #sisi-comments input,#sisi-comments textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(255,121,178,.45);border-radius:10px;background:rgba(255,255,255,.65);color:#333;font-size:14px;outline:none;font-family:inherit}
+        #sisi-comments input:focus,#sisi-comments textarea:focus{border-color:#ff5c9d;box-shadow:0 0 0 3px rgba(255,92,157,.12)}
+        #sisi-comments textarea{min-height:96px;resize:vertical}
+        #sisi-comments .sc-send{align-self:flex-start;padding:9px 26px;border:none;border-radius:20px;background:linear-gradient(135deg,#ff9ec4,#ff5c9d);color:#fff;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(255,92,157,.35);transition:.2s}
+        #sisi-comments .sc-send:hover{transform:translateY(-1px)}
+        #sisi-comments .sc-msg{font-size:13px;color:#ff5c9d;min-height:18px}
+        #sisi-comments .sc-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed rgba(255,121,178,.3)}
+        #sisi-comments .sc-ava{width:34px;height:34px;border-radius:50%;flex:none;background:linear-gradient(135deg,#ffd3e3,#ff9ec4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;overflow:hidden}
+        #sisi-comments .sc-ava img{width:100%;height:100%;object-fit:cover}
+        #sisi-comments .sc-main{flex:1;min-width:0}
+        #sisi-comments .sc-meta{font-size:12px;color:#999;margin-bottom:3px}
+        #sisi-comments .sc-meta b{color:#ff5c9d;font-size:13px;margin-right:6px}
+        #sisi-comments .sc-text{white-space:pre-wrap;word-break:break-word;color:#444;line-height:1.65}
+        #sisi-comments .sc-empty{color:#aaa;font-size:14px;padding:10px 0}
+        html[data-theme="dark"] #sisi-comments input,html[data-theme="dark"] #sisi-comments textarea{background:rgba(60,60,60,.6);color:#eee;border-color:rgba(255,121,178,.35)}
+        html[data-theme="dark"] #sisi-comments .sc-text{color:#ccc}
+      script.
+        (function () {
+          var API = '#{theme.comments.custom && theme.comments.custom.api_url ? theme.comments.custom.api_url : "/comments-api"}';
+          var PAGE = '#{page.path}';
+          var root = document.getElementById('sisi-comments');
+          if (!root) return;
+          var esc = function (s) { return String(s == null ? '' : s); };
+          root.innerHTML =
+            '<h3 class="sc-title">💬 评论区</h3>' +
+            '<div class="sc-form">' +
+            '  <div class="sc-row">' +
+            '    <input id="sc-nick" maxlength="20" placeholder="昵称（必填）" style="flex:1;min-width:140px">' +
+            '    <input id="sc-mail" maxlength="60" placeholder="邮箱（可选，填了自动出头像）" style="flex:2;min-width:180px">' +
+            '  </div>' +
+            '  <textarea id="sc-text" maxlength="600" placeholder="说点什么吧～ 填个昵称就能发，不用注册"></textarea>' +
+            '  <input id="sc-honey" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
+            '  <div class="sc-row"><button class="sc-send" type="button" id="sc-send">发送</button><span class="sc-msg" id="sc-msg"></span></div>' +
+            '</div>' +
+            '<div id="sc-list"><div class="sc-empty">加载中…</div></div>';
+          try {
+            var savedNick = localStorage.getItem('sisi_nick'); if (savedNick) document.getElementById('sc-nick').value = savedNick;
+            var savedMail = localStorage.getItem('sisi_mail'); if (savedMail) document.getElementById('sc-mail').value = savedMail;
+          } catch (e) {}
+          var listBox = document.getElementById('sc-list');
+          var msg = document.getElementById('sc-msg');
+          function render(list) {
+            if (!list.length) { listBox.innerHTML = '<div class="sc-empty">还没有评论，来坐第一排～</div>'; return; }
+            listBox.innerHTML = list.map(function (c) {
+              var t = new Date(c.at);
+              var when = isNaN(t) ? '' : (t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0') + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'));
+              var ava = c.avatar ? '<img src="' + esc(c.avatar) + '" alt="">' : esc(c.nick.slice(0, 1));
+              return '<div class="sc-item"><div class="sc-ava">' + ava + '</div><div class="sc-main">' +
+                '<div class="sc-meta"><b>' + esc(c.nick) + '</b>' + when + '</div>' +
+                '<div class="sc-text"></div></div></div>';
+            }).join('');
+            // 文本用 textContent 写入，避免 XSS
+            var nodes = listBox.querySelectorAll('.sc-text');
+            list.forEach(function (c, i) { if (nodes[i]) nodes[i].textContent = c.text; });
+          }
+          function load() {
+            fetch(API + '?path=' + encodeURIComponent(PAGE)).then(function (r) { return r.json(); })
+              .then(function (j) { render((j && j.list) || []); })
+              .catch(function () { listBox.innerHTML = '<div class="sc-empty">评论加载失败，稍后再试</div>'; });
+          }
+          document.getElementById('sc-send').addEventListener('click', function () {
+            var nick = document.getElementById('sc-nick').value.trim();
+            var mail = document.getElementById('sc-mail').value.trim();
+            var text = document.getElementById('sc-text').value.trim();
+            var honey = document.getElementById('sc-honey').value;
+            if (!nick) { msg.textContent = '先填个昵称吧～'; return; }
+            if (!text) { msg.textContent = '内容还没写呢'; return; }
+            msg.textContent = '发送中…';
+            this.disabled = true;
+            var btn = this;
+            fetch(API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ path: PAGE, nick: nick, mail: mail, text: text, honey: honey })
+            }).then(function (r) { return r.json(); }).then(function (j) {
+              btn.disabled = false;
+              if (j && j.ok) {
+                msg.textContent = '发送成功 ✧';
+                document.getElementById('sc-text').value = '';
+                try { localStorage.setItem('sisi_nick', nick); localStorage.setItem('sisi_mail', mail); } catch (e) {}
+                load();
+              } else {
+                msg.textContent = (j && j.msg) || '发送失败';
+              }
+            }).catch(function () { btn.disabled = false; msg.textContent = '网络出错了'; });
+          });
+          load();
+        })();
+
     when 'twikoo'
       #twikoo-comments
       div(id="twikoo")
