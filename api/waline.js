@@ -8,10 +8,12 @@
 const Application = require('@waline/vercel');
 
 let app;
+let initError = null;
 try {
   app = Application({ plugins: [] });
 } catch (err) {
-  console.error('[waline] 初始化失败：', err && err.message);
+  initError = err;
+  console.error('[waline] 初始化失败：', err && err.stack ? err.stack : err);
   app = null;
 }
 
@@ -20,11 +22,23 @@ module.exports = (req, res) => {
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.end(
-      JSON.stringify({
-        errno: 500,
-        errmsg:
-          'Waline 初始化失败，多半是环境变量没设：GITHUB_TOKEN / GITHUB_REPO / GITHUB_PATH / JWT_TOKEN',
-      })
+      JSON.stringify(
+        {
+          errno: 500,
+          errmsg: 'Waline 初始化失败',
+          detail: initError ? String(initError.message || initError) : 'unknown',
+          stack: initError && initError.stack ? String(initError.stack).split('\n').slice(0, 4) : null,
+          env: {
+            GITHUB_TOKEN: !!process.env.GITHUB_TOKEN,
+            GITHUB_REPO: process.env.GITHUB_REPO || null,
+            GITHUB_PATH: process.env.GITHUB_PATH || null,
+            JWT_TOKEN: !!process.env.JWT_TOKEN,
+            NODE: process.version,
+          },
+        },
+        null,
+        2
+      )
     );
     return;
   }
