@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站长管理台 · 尸尸大王的小站</title>
+<style>
+  :root{
+    --pink:#ff7eb3; --pink-deep:#ff5c9d; --pink-soft:#ffd3e3; --ink:#4a3b43;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; color:var(--ink);
+    background:#fff7fa;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,182,213,.45), transparent 42%),
+      radial-gradient(circle at 88% 4%, rgba(255,214,235,.6), transparent 40%),
+      radial-gradient(circle at 70% 92%, rgba(255,196,222,.35), transparent 46%);
+    background-attachment:fixed; min-height:100vh;
+  }
+  header{
+    padding:22px 26px 14px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;
+  }
+  h1{
+    font-size:24px; margin:0; letter-spacing:1px; color:#fff;
+    -webkit-text-stroke:3.5px var(--pink-deep); paint-order:stroke fill;
+    text-shadow:0 8px 22px rgba(255,60,140,.45);
+  }
+  .badge{font-size:12px; background:#fff; border:1px solid var(--pink-soft); color:var(--pink-deep);
+    padding:5px 12px; border-radius:999px; box-shadow:0 4px 14px rgba(255,126,179,.15)}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px 60px}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+  .tabs button{
+    border:none; background:#fff; color:var(--ink); padding:9px 18px; border-radius:999px; cursor:pointer;
+    font-size:14px; font-weight:600; box-shadow:0 4px 14px rgba(255,126,179,.12);
+  }
+  .tabs button.on{background:linear-gradient(135deg,#ffb3d1,#ff7eb3); color:#fff; box-shadow:0 6px 18px rgba(255,126,179,.4)}
+  .card{background:#fff; border:1px solid rgba(255,179,207,.55); border-radius:18px; padding:20px 22px;
+    box-shadow:0 8px 26px rgba(255,126,179,.13); margin-bottom:16px}
+  .card h2{font-size:16px; margin:0 0 14px; color:var(--pink-deep)}
+  label{display:block; font-size:13px; margin:12px 0 6px; color:#8a6a78}
+  input[type=text],input[type=datetime-local],textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--pink-soft); border-radius:12px; font-size:14px;
+    font-family:inherit; color:var(--ink); background:#fffdfe; outline:none;
+  }
+  input:focus,textarea:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255,126,179,.15)}
+  textarea{resize:vertical; line-height:1.75}
+  .row{display:flex; gap:14px; flex-wrap:wrap}
+  .row>div{flex:1 1 220px}
+  .btn{
+    border:none; cursor:pointer; font-family:inherit; font-size:14px; font-weight:700;
+    padding:11px 22px; border-radius:999px; color:#fff;
+    background:linear-gradient(135deg,#ffb3d1,#ff7eb3); box-shadow:0 6px 18px rgba(255,126,179,.35);
+  }
+  .btn:hover{filter:brightness(1.04)}
+  .btn.ghost{background:#fff; color:var(--pink-deep); border:1px solid var(--pink-soft); box-shadow:none}
+  .btn.danger{background:linear-gradient(135deg,#ff9aa9,#ff5c7a)}
+  .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center}
+  .hint{font-size:12px; color:#a98d99}
+  pre{background:#2a1f24; color:#ffd7e6; padding:14px; border-radius:12px; font-size:12px; overflow:auto; max-height:260px; margin:12px 0 0}
+  .post-item{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px;
+    border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:8px; background:#fffdfe; cursor:pointer}
+  .post-item:hover{background:#fff2f7}
+  .post-item b{font-size:14px}
+  .post-item span{font-size:12px; color:#a98d99}
+  .thumb{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--pink-soft);background:#fff}
+  .toast{position:fixed; right:20px; top:20px; z-index:99999; background:#fff; color:var(--pink-deep); font-weight:700;
+    padding:12px 18px; border-radius:14px; box-shadow:0 10px 30px rgba(255,60,140,.25); opacity:0; transition:.3s}
+  .toast.show{opacity:1; transform:translateY(-6px)}
+  .hide{display:none !important}
+.post-item.flash-ok{box-shadow:0 0 0 3px #ff7eb3, 0 10px 24px rgba(255,60,140,.35) !important; transition:box-shadow .25s}</style>
+</head>
+<body>
+<header>
+  <h1>站长管理台</h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="badge" id="badgeDirty">改动：读取中…</div>
+    <div class="badge" id="badgeLast">上次发布：—</div>
+    <div class="badge" id="badgePat">令牌：—</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="on" data-tab="site">站点信息</button>
+    <button data-tab="image">头像 / 图标</button>
+    <button data-tab="posts">文章</button>
+    <button data-tab="publish">发布上线</button>
+    <button data-tab="themes">换主题</button>
+    <button data-tab="music">音乐</button>
+  </div>
+
+  <!-- 站点信息 -->
+  <div id="tab-site">
+    <div class="card">
+      <h2>站点基本信息</h2>
+      <div class="row">
+        <div>
+          <label>网站名称</label>
+          <input type="text" id="title">
+        </div>
+        <div>
+          <label>一言副标题（单行，可留空）</label>
+          <input type="text" id="subtitle">
+        </div>
+      </div>
+      <label>站点描述（搜索引擎里显示的那句）</label>
+      <textarea id="description" rows="2"></textarea>
+      <div class="row">
+        <div>
+          <label>作者名</label>
+          <input type="text" id="author">
+        </div>
+        <div>
+          <label>关键词（英文逗号分隔）</label>
+          <input type="text" id="keywords">
+        </div>
+      </div>
+      <label>打字机台词（一行一句，首页会循环打字）</label>
+      <textarea id="typing" rows="5"></textarea>
+      <div class="actions">
+        <button class="btn" id="saveSite">保存这几项</button>
+        <span class="hint">保存只改本地文件；要上线还得去「发布上线」点一下</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 头像 -->
+  <div id="tab-image" class="hide">
+    <div class="card">
+      <h2>头像（侧边栏 / 评论区的那个圆）</h2>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <img class="thumb" id="avatarPreview" alt="头像预览">
+        <div>
+          <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" style="display:none">
+          <div class="hint">选一张图，会自动裁成正方形并压到 512×512；png/jpg/webp 都行</div>
+          <div class="hint" id="avatarStatus" style="margin-top:6px;min-height:18px"></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn" id="uploadAvatar">选图片换头像</button></div>
+      <div id="biasBox" class="hide" style="margin-top:14px">
+        <div class="hint" style="margin-bottom:6px">脸没对准？点九宫格调一下位置（会立刻重新上传）</div>
+        <div id="biasGrid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>浏览器标签小图标（favicon）</h2>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <img class="thumb" id="favPreview" style="width:56px;height:56px;border-radius:14px" alt="图标预览">
+        <div>
+          <input type="file" id="favFile" accept="image/png,image/jpeg,image/webp" style="display:none">
+          <div class="hint">会裁成 64×64，浏览器标签上那个小图标</div>
+          <div class="hint" id="favStatus" style="margin-top:6px;min-height:18px"></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn" id="uploadFav">选图片换图标</button></div>
+    </div>
+  </div>
+
+  <!-- 文章 -->
+  <div id="tab-posts" class="hide">
+    <div class="card">
+      <h2>文章列表</h2>
+      <div id="postList"></div>
+      <div class="actions">
+        <button class="btn ghost" id="newPost">＋ 写一篇新的</button>
+      </div>
+    </div>
+
+    <div class="card" id="editorCard">
+      <h2 id="editorTitle">编辑文章</h2>
+      <div class="row">
+        <div>
+          <label>标题</label>
+          <input type="text" id="pTitle">
+        </div>
+        <div>
+          <label>文件名 / 网址后缀（英文或数字更稳）</label>
+          <input type="text" id="pSlug" placeholder="例如 my-first-post">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>发布时间</label>
+          <input type="text" id="pDate" placeholder="2026-12-09 12:00:00">
+        </div>
+        <div>
+          <label>标签（逗号分隔）</label>
+          <input type="text" id="pTags" placeholder="日常,二次元">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>分类（逗号分隔）</label>
+          <input type="text" id="pCats" placeholder="日常">
+        </div>
+        <div>
+          <label>封面图路径（可留空）</label>
+          <input type="text" id="pCover" placeholder="/img/cover-moe.svg">
+        </div>
+      </div>
+      <label>摘要（列表页显示的一句话）</label>
+      <input type="text" id="pDesc">
+      <label>正文（Markdown：## 是小标题，- 是列表，**粗体**）</label>
+      <textarea id="pBody" rows="16" style="font-family:Consolas,Menlo,monospace"></textarea>
+      <div class="actions">
+        <button class="btn" id="savePost">保存文章</button>
+        <button class="btn danger hide" id="delPost">删除这篇</button>
+        <span class="hint" id="postHint"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 发布 -->
+  <div id="tab-publish" class="hide">
+    <div class="card">
+      <h2>发布到线上</h2>
+      <p class="hint" style="margin:0 0 6px">
+        点一下 = 把本地改动提交到 GitHub，Vercel 会自己重新构建，大约 60 秒后线上生效。
+      </p>
+      <label>这次改了什么（提交说明，随便写）</label>
+      <input type="text" id="msg" placeholder="改了下站点介绍">
+      <div class="actions">
+        <button class="btn" id="doPublish">发布上线</button>
+        <button class="btn ghost" id="doPreview">开本地预览</button>
+        <a class="btn ghost" href="https://www.xn--psso1eqda0790aqzd33i.cn" target="_blank"
+           style="text-decoration:none;display:inline-block">看线上站点</a>
+      </div>
+      <pre id="log" class="hide"></pre>
+    </div>
+
+    <div class="card">
+      <h2>GitHub 令牌</h2>
+      <p class="hint" style="margin:0 0 8px">用来免密码推送。存在本机 <code>.admin_pat</code>，已经排除在仓库之外。</p>
+      <input type="text" id="pat" placeholder="ghp_xxxxxxxx 或 github_pat_xxxxxxxx">
+      <div class="actions"><button class="btn ghost" id="savePat">保存令牌</button></div>
+    </div>
+  </div>
+
+  <div id="tab-themes" class="hide">
+    <div class="card">
+      <h2>换主题（GitHub 上看到哪个就贴哪个）</h2>
+      <p class="hint" style="margin:0 0 10px">
+        把主题仓库的链接粘进来，比如 <code>https://github.com/fluid-dev/hexo-theme-fluid</code>，
+        或者写 <code>owner/repo</code>，或者直接写包名 <code>fluid</code>。装完点「用这个」，本地会先编译一遍，
+        编译不过会自动退回原主题。
+      </p>
+      <label>主题地址 / 包名</label>
+      <input type="text" id="themeRef" placeholder="https://github.com/xxx/hexo-theme-yyy">
+      <div class="actions">
+        <button class="btn" id="doInstall">下载并装上</button>
+        <button class="btn ghost" id="openLocal">看本地效果</button>
+        <button class="btn ghost" id="openHexoThemes">去 hexo.io/themes 逛</button>
+      </div>
+      <p class="hint" id="themeMsg" style="margin:10px 0 0"></p>
+      <p class="hint" style="margin:10px 0 0">
+        手边这几个我都实测过能装：<br>
+        <button class="btn ghost quick" data-ref="fluid-dev/hexo-theme-fluid">Fluid</button>
+        <button class="btn ghost quick" data-ref="EvanNotFound/hexo-theme-redefine">Redefine</button>
+        <button class="btn ghost quick" data-ref="anzhiyu-c/hexo-theme-anzhiyu">AnZhiYu</button>
+        <button class="btn ghost quick" data-ref="next-theme/hexo-theme-next">NexT</button>
+        <button class="btn ghost quick" data-ref="volantis-x/hexo-theme-volantis">Volantis</button>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>本机已经装了的主题</h2>
+      <p class="hint" style="margin:0 0 10px">
+        「用这个」= 只改本地配置，要让线上也换，还得去「发布上线」点一下。
+      </p>
+      <div id="themeList"><div class="hint">读取中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>换主题前要知道的一件事</h2>
+      <p class="hint" style="margin:0">
+        粉色渐变、爱心光标、打字机、左下角看板娘、菜单、Giscus 评论，这些都是写在
+        <code>_config.butterfly.yml</code> 和 <code>source/css/moe.css</code> 里的 <b>Butterfly 专属配置</b>；
+        换成别的主题，它们不会跟着走，新主题一开始是它自己的默认样子。
+        想换回去：在上面列表里点 Butterfly 的「用这个」就行，配置一直在。
+      </p>
+    </div>
+  </div>
+
+  <div id="tab-music" class="hide">
+    <div class="card">
+      <h2>播放器设置</h2>
+      <p class="hint" id="musicWarn" style="margin:0 0 12px"></p>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+        <label style="display:flex;gap:6px;align-items:center;margin:0">
+          <input type="checkbox" id="mEnable" style="width:auto"> 启用播放器
+        </label>
+        <label style="display:flex;gap:6px;align-items:center;margin:0">
+          <input type="checkbox" id="mAutoplay" style="width:auto"> 进站自动播放
+        </label>
+        <label style="margin:0">样式
+          <select id="mStyle" style="width:auto">
+            <option value="pill">pill 圆条</option>
+            <option value="card">card 卡片</option>
+          </select>
+        </label>
+        <label style="margin:0">位置
+          <select id="mPos" style="width:auto">
+            <option value="header">header 导航栏</option>
+            <option value="floating">floating 悬浮可拖</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>歌单（<span id="mCount">0</span> 首）</h2>
+      <div id="musicList"><div class="hint">读取中…</div></div>
+      <p class="hint" style="margin:14px 0 4px">点「试听」会在这里播放：</p>
+      <audio id="mPreview" controls style="width:100%"></audio>
+    </div>
+
+    <div class="card">
+      <h2>批量添加（一次选一堆）</h2>
+      <label>本地音频文件 —— 可以按住 Ctrl 多选，也可以直接拖一堆进来</label>
+      <div id="mDrop" style="border:2px dashed #ffb8d2;border-radius:16px;padding:18px;text-align:center;color:#c2638b;background:#fff8fb;cursor:pointer">
+        把 mp3 / flac / m4a / wav 拖到这里，或点这里选
+      </div>
+      <input type="file" id="mFile" accept="audio/*,.mp3,.flac,.m4a,.wav,.ogg" multiple style="display:none">
+      <p class="hint" id="mFileMsg" style="margin:8px 0 0">会自动从音频里读歌名和歌手，读不到就用文件名</p>
+      <div class="actions">
+        <button class="btn ghost" id="mImport">扫描 source/music 补进歌单</button>
+        <button class="btn ghost" id="mSaveAll">保存播放器设置</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>手动加一首</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>歌名</label><input id="mTitle" placeholder="浅睡的午后"></div>
+        <div><label>歌手</label><input id="mArtist" placeholder="歌手名"></div>
+      </div>
+      <label>音频地址（贴 .mp3 直链，或已经传到 source/music 的路径）</label>
+      <input id="mSrc" placeholder="/music/xxx.mp3 或 https://.../xxx.mp3">
+      <label>封面图（可空）</label>
+      <input id="mCover" placeholder="/img/cover-moe.svg">
+      <div class="actions">
+        <button class="btn" id="mAdd">加进歌单</button>
+      </div>
+      <p class="hint" id="mMsg" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+async function api(path, body){
+  const r = await fetch(path, body ? {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+  } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+
+let state = { posts: [], current: null };
+
+function renderBadges(g){
+  if (!g) return;
+  $('badgeDirty').textContent = g.changed ? ('改动：' + g.changed + ' 个文件') : '改动：无';
+  $('badgeLast').textContent = '上次发布：' + (g.last || '—');
+}
+
+function renderPosts(){
+  const box = $('postList');
+  if (!state.posts.length){ box.innerHTML = '<div class="hint">还没有文章</div>'; return; }
+  box.innerHTML = state.posts.map(p =>
+    '<div class="post-item" data-file="' + encodeURIComponent(p.file) + '">' +
+      '<div><b>' + (p.title || p.file) + '</b><br><span>' + (p.date || '') +
+      (p.tags && p.tags.length ? ' · ' + p.tags.join(' / ') : '') + '</span></div>' +
+      '<span>' + p.file + '</span>' +
+    '</div>').join('');
+  box.querySelectorAll('.post-item').forEach(el => {
+    el.onclick = () => openPost(decodeURIComponent(el.dataset.file));
+  });
+}
+
+function openPost(file){
+  const p = state.posts.find(x => x.file === file);
+  if (!p) return;
+  state.current = p;
+  $('editorTitle').textContent = '编辑：' + p.file;
+  $('pTitle').value = p.title || '';
+  $('pSlug').value = p.file.replace(/\.md$/, '');
+  $('pDate').value = p.date || '';
+  $('pTags').value = (p.tags || []).join(',');
+  $('pCats').value = (p.categories || []).join(',');
+  $('pCover').value = p.cover || '';
+  $('pDesc').value = p.description || '';
+  $('pBody').value = p.body || '';
+  $('delPost').classList.remove('hide');
+  $('postHint').textContent = '';
+  window.scrollTo({ top: document.body.scrollHeight, behavior:'smooth' });
+}
+
+function newPost(){
+  state.current = null;
+  $('editorTitle').textContent = '写一篇新的';
+  ['pTitle','pSlug','pTags','pCats','pDesc','pBody'].forEach(id => $(id).value = '');
+  $('pCover').value = '/img/cover-moe.svg';
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  $('pDate').value = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
+    ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00';
+  $('delPost').classList.add('hide');
+  $('postHint').textContent = '';
+  $('pTitle').focus();
+}
+
+async function load(keepPost){
+  const s = await api('/api/state');
+  state.posts = s.posts;
+  $('title').value = s.site.title || '';
+  $('subtitle').value = s.site.subtitle || '';
+  $('description').value = s.site.description || '';
+  $('keywords').value = s.site.keywords || '';
+  $('author').value = s.site.author || '';
+  $('typing').value = (s.typing || []).join('\n');
+  $('avatarPreview').src = s.avatar + '?t=' + Date.now();
+  $('favPreview').src = s.favicon + '?t=' + Date.now();
+  $('badgePat').textContent = s.hasPat ? '令牌：已保存' : '令牌：未设置';
+  renderBadges(s.git);
+  renderPosts();
+  renderThemes(s.themes);
+  renderMusic(s.music);
+  if (keepPost && state.current) openPost(state.current.file);
+}
+
+function renderThemes(t){
+  state.themes = t || state.themes;
+  const d = state.themes || { active: '', list: [] };
+  const box = $('themeList');
+  $('themeMsg').textContent = '当前正在用：' + (d.active || '—');
+  if (!d.list.length){ box.innerHTML = '<div class="hint">还没装别的主题</div>'; return; }
+  box.innerHTML = d.list.map(t =>
+    '<div class="post-item" style="cursor:default">' +
+      '<div><b>' + t.name + '</b>' + (t.active ? ' <span style="color:#ff5c9d">· 正在用</span>' : '') +
+        '<br><span>' + (t.source === 'git' ? 'GitHub 下载' : 'npm 安装') +
+        (t.version ? ' · v' + t.version : '') + '</span></div>' +
+      '<div style="display:flex;gap:8px">' +
+        (t.active ? '' : '<button class="btn ghost use" data-name="' + t.name + '" style="padding:6px 14px">用这个</button>') +
+        (t.active ? '' : '<button class="btn ghost del" data-name="' + t.name + '" style="padding:6px 14px">删掉</button>') +
+      '</div>' +
+    '</div>').join('');
+  box.querySelectorAll('.use').forEach(b => {
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = '切换中…';
+      try {
+        const r = await api('/api/theme/switch', { name: b.dataset.name });
+        renderThemes(r.themes);
+        $('themeMsg').textContent = '已切到 ' + r.active + '。' + (r.preview || '') +
+          '　刷新 http://localhost:4000 就能看到新样子；要上线再点「发布上线」。';
+        toast('已切到 ' + r.active + '（本地预览已重启）');
+      } catch (e) {
+        toast('没切成：' + e.message);
+        b.disabled = false; b.textContent = '用这个';
+        $('themeMsg').textContent = String(e.message).slice(0, 400);
+      }
+    };
+  });
+  box.querySelectorAll('.del').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('删除主题 ' + b.dataset.name + '？')) return;
+      try { const r = await api('/api/theme/remove', { name: b.dataset.name }); renderThemes(r.themes); toast('已删除'); }
+      catch (e) { toast('删不掉：' + e.message); }
+    };
+  });
+}
+
+$('doInstall').onclick = async () => {
+  const ref = $('themeRef').value.trim();
+  if (!ref){ toast('先粘贴主题地址'); return; }
+  const btn = $('doInstall');
+  btn.disabled = true; btn.textContent = '下载中…';
+  $('themeMsg').textContent = '正在下载 ' + ref + '（GitHub 慢的话会自动走代理）…';
+  try {
+    const r = await api('/api/theme/install', { ref });
+    renderThemes(r.themes);
+    $('themeMsg').textContent = '装好了：' + r.name +
+      (r.viaProxy ? '（走了代理）' : '') +
+      (r.hasCfg ? '' : '；这个主题没自带 _config.yml，可能得手写配置') +
+      '　→ 在上面列表点「用这个」';
+    toast('装好了：' + r.name);
+  } catch (e) {
+    $('themeMsg').textContent = String(e.message).slice(0, 400);
+    toast('没装成');
+  } finally {
+    btn.disabled = false; btn.textContent = '下载并装上';
+  }
+};
+
+document.querySelectorAll('button.quick').forEach(b => {
+  b.onclick = () => { $('themeRef').value = b.dataset.ref; $('doInstall').click(); };
+});
+$('openHexoThemes').onclick = () => window.open('https://hexo.io/themes/', '_blank');
+$('openLocal').onclick = () => window.open('http://localhost:4000', '_blank');
+
+/* ---------------- 音乐 ---------------- */
+function renderMusic(m){
+  if (m) state.music = m;
+  const d = state.music || { songs: [], player: {}, hasCfg: false, theme: '' };
+  $('mCount').textContent = d.songs.length;
+  $('mEnable').checked = d.player.enable !== false;
+  $('mAutoplay').checked = !!d.player.autoplay;
+  $('mStyle').value = d.player.style || 'pill';
+  $('mPos').value = d.player.pc_position || 'header';
+  $('musicWarn').textContent = d.hasCfg
+    ? '这些设置写进 _config.magzine.yml，只对 magzine 主题生效。改完要去「发布上线」才会出现在线上。'
+    : '当前主题不是 magzine（现在是 ' + (d.theme || '?') + '），没有 _config.magzine.yml，音乐模块用不了。';
+
+  const box = $('musicList');
+  if (!d.songs.length){
+    box.innerHTML = '<div class="hint">歌单是空的，下面加一首试试</div>';
+    return;
+  }
+  box.innerHTML = d.songs.map((s, i) =>
+    '<div class="post-item" style="cursor:default">' +
+      '<div><b>' + (s.title || '未命名') + '</b><br><span>' +
+        (s.artist || '未知歌手') + ' · ' + (s.src || '') + '</span></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="btn ghost" data-play="' + encodeURIComponent(s.src) + '" style="padding:6px 12px">试听</button>' +
+        '<button class="btn ghost" data-up="' + i + '" style="padding:6px 10px"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="btn ghost" data-down="' + i + '" style="padding:6px 10px"' + (i === d.songs.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button class="btn ghost" data-del="' + i + '" style="padding:6px 12px">删</button>' +
+      '</div>' +
+    '</div>').join('');
+
+  box.querySelectorAll('[data-play]').forEach(b => {
+    b.onclick = () => { $('mPreview').src = decodeURIComponent(b.dataset.play); $('mPreview').play().catch(() => {}); };
+  });
+  box.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = async () => {
+      const idx = Number(b.dataset.del);
+      state.music.songs.splice(idx, 1);
+      const r = await saveMusic({ force: true, focusIndex: Math.min(idx, state.music.songs.length - 1) });
+      if (r) toast('已删除，剩 ' + state.music.songs.length + ' 首');
+    };
+  });
+  box.querySelectorAll('[data-up],[data-down]').forEach(b => {
+    b.onclick = async () => {
+      const list = state.music.songs;
+      const i = Number(b.dataset.up !== undefined ? b.dataset.up : b.dataset.down);
+      const j = b.dataset.up !== undefined ? i - 1 : i + 1;
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      await saveMusic();
+    };
+  });
+}
+
+/* 把刚刚操作过的那一行滚进视野 + 闪一下，避免"点了没反应"的错觉 */
+function focusRow(index){
+  const rows = document.querySelectorAll('#musicList .post-item');
+  const row = rows[index] || rows[rows.length - 1];
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.add('flash-ok');
+  setTimeout(() => row.classList.remove('flash-ok'), 1600);
+}
+
+function musicReady(){
+  if (state.music && Array.isArray(state.music.songs)) return true;
+  toast('配置还在读取，等 1 秒再点');
+  return false;
+}
+
+async function saveMusic(extra){
+  const d = state.music || {};
+  if (!Array.isArray(d.songs) && !(extra && extra.force)) { toast('配置还没读完，稍后重试'); return false; }
+  const payload = Object.assign({
+    songs: d.songs || [],
+    player: {
+      enable: $('mEnable').checked,
+      autoplay: $('mAutoplay').checked,
+      style: $('mStyle').value,
+      pc_position: $('mPos').value
+    }
+  }, extra || {});
+  try {
+    const r = await api('/api/music', payload);
+    renderMusic({ songs: r.songs, player: r.player, hasCfg: true, theme: (state.music || {}).theme });
+    if (extra && typeof extra.focusIndex === 'number') focusRow(extra.focusIndex);
+    return true;
+  } catch (e) {
+    $('mMsg').textContent = '保存失败：' + e.message;
+    toast('保存失败');
+    return false;
+  }
+}
+
+$('mSaveAll').onclick = async () => {
+  if (!musicReady()) return;
+  if (await saveMusic()) { toast('播放器设置已保存'); $('mMsg').textContent = '已保存，去「发布上线」推一下才会出现在线上'; }
+};
+
+$('mAdd').onclick = async () => {
+  if (!musicReady()) return;
+  const src = $('mSrc').value.trim();
+  const title = $('mTitle').value.trim() || '未命名';
+  if (!src) { toast('先选一个音频文件，或者填音频地址'); return; }
+  if (!state.music) state.music = { songs: [], player: {} };
+  state.music.songs.push({
+    title, artist: $('mArtist').value.trim() || '未知歌手',
+    src, cover: $('mCover').value.trim()
+  });
+  const newIdx = state.music.songs.length - 1;
+  if (await saveMusic({ focusIndex: newIdx })) {
+    toast('已加到歌单（第 ' + state.music.songs.length + ' 首）');
+    $('mMsg').textContent = '已保存，本地 4000 正在自动重启，几秒后刷新就能听到；上线还要点「发布上线」。';
+    ['mTitle', 'mArtist', 'mSrc', 'mCover'].forEach(id => $(id).value = '');
+  }
+};
+
+$('mImport').onclick = async () => {
+  if (!musicReady()) return;
+  try {
+    const r = await api('/api/music/import', {});
+    renderMusic({ songs: r.songs, player: r.player, hasCfg: true, theme: (state.music || {}).theme });
+    toast(r.added ? ('补进 ' + r.added + ' 首') : '目录里没有新歌');
+    $('mMsg').textContent = r.added
+      ? ('从 source/music/ 补进 ' + r.added + ' 首，去「发布上线」推一下')
+      : 'source/music/ 里没有还没加进歌单的文件';
+  } catch (e) { toast('扫描失败'); $('mMsg').textContent = '扫描失败：' + e.message; }
+};
+
+/* 批量上传：一次拖/选一堆音频，逐个上传并读标签 */
+async function uploadOne(file, idx, total){
+  $('mFileMsg').textContent = '正在上传 ' + idx + '/' + total + '：' + file.name +
+    '（' + (file.size / 1048576).toFixed(1) + 'MB）';
+  const dataUrl = await new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.readAsDataURL(file);
+  });
+  return api('/api/music/upload', { dataUrl, name: file.name });
+}
+
+async function uploadBatch(files){
+  files = Array.from(files || []).filter(f => /\.(mp3|flac|m4a|aac|ogg|oga|opus|wav)$/i.test(f.name));
+  if (!files.length) { $('mFileMsg').textContent = '这些不是音频文件'; return; }
+  if (!state.music) state.music = { songs: [], player: {} };
+  if (!state.music.songs) state.music.songs = [];
+  let ok = 0, fail = 0, bytes = 0;
+  for (let i = 0; i < files.length; i++){
+    try {
+      const j = await uploadOne(files[i], i + 1, files.length);
+      state.music.songs.push({
+        title: j.title || files[i].name.replace(/\.[^.]+$/, ''),
+        artist: j.artist || '',
+        src: j.url
+      });
+      bytes += j.size || 0;
+      ok++;
+    } catch (e) {
+      fail++;
+      console.warn('上传失败', files[i].name, e);
+    }
+  }
+  const saved = await saveMusic();
+  $('mFileMsg').textContent = '完成：成功 ' + ok + ' 首' + (fail ? ('，失败 ' + fail + ' 首') : '') +
+    '，共 ' + (bytes / 1048576).toFixed(1) + 'MB' + (saved ? '。去「发布上线」推一下' : '（但保存失败了）');
+  toast(ok ? ('加进 ' + ok + ' 首') : '一首都没成功');
+  $('mFile').value = '';
+}
+
+$('mDrop').onclick = () => $('mFile').click();
+['dragenter', 'dragover'].forEach(ev => $('mDrop').addEventListener(ev, e => {
+  e.preventDefault(); $('mDrop').style.background = '#ffe8f1';
+}));
+['dragleave', 'drop'].forEach(ev => $('mDrop').addEventListener(ev, e => {
+  e.preventDefault(); $('mDrop').style.background = '#fff8fb';
+}));
+$('mDrop').addEventListener('drop', e => uploadBatch(e.dataTransfer.files));
+
+$('mFile').onchange = () => uploadBatch($('mFile').files);
+
+$('mFile').addEventListener('change', () => {});
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    ['site','image','posts','publish','themes','music'].forEach(t =>
+      $('tab-' + t).classList.toggle('hide', t !== b.dataset.tab));
+  };
+});
+(function(){
+  const h = (location.hash || '').replace('#','');
+  if (['site','image','posts','publish','themes','music'].includes(h)) {
+    const b = document.querySelector('.tabs button[data-tab="' + h + '"]');
+    if (b) b.click();
+  }
+})();
+
+$('saveSite').onclick = async () => {
+  try {
+    await api('/api/site', {
+      title: $('title').value, subtitle: $('subtitle').value,
+      description: $('description').value, keywords: $('keywords').value,
+      author: $('author').value,
+      typing: $('typing').value.split('\n').map(s => s.trim()).filter(Boolean)
+    });
+    toast('已保存，记得去「发布上线」');
+    load();
+  } catch (e) { toast('失败：' + e.message); }
+};
+
+function squareDataUrl(file, size, bias){
+  const b = bias || { x: 0.5, y: 0.42 };
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height) * 0.8;
+      const cx = img.width * b.x, cy = img.height * b.y;
+      const sx = Math.max(0, Math.min(img.width - side, cx - side / 2));
+      const sy = Math.max(0, Math.min(img.height - side, cy - side / 2));
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL(size > 128 ? 'image/webp' : 'image/png', 0.92));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('这张图读不出来，换一张试试')); };
+    img.src = url;
+  });
+}
+
+/* 九宫格微调 */
+function statusOf(kind, text, bad){
+  const el = $(kind === 'favicon' ? 'favStatus' : 'avatarStatus');
+  el.textContent = text || '';
+  el.style.color = bad ? '#e0567a' : '#a98d99';
+}
+const bias = { avatar: { x: 0.5, y: 0.42 }, favicon: { x: 0.5, y: 0.5 } };
+const lastPick = { avatar: null, favicon: null };
+(function buildGrid(){
+  const xs = [0.3, 0.5, 0.7], ys = [0.25, 0.42, 0.6];
+  const box = $('biasGrid');
+  box.style.display = 'grid';
+  box.style.gridTemplateColumns = 'repeat(3, 34px)';
+  box.style.gap = '6px';
+  ys.forEach(y => xs.forEach(x => {
+    const d = document.createElement('button');
+    d.className = 'btn ghost';
+    d.style.cssText = 'padding:0;height:34px;border-radius:10px;font-size:12px';
+    d.textContent = '·';
+    d.onclick = () => {
+      bias.avatar = { x, y };
+      if (lastPick.avatar) applyPick('avatar');
+    };
+    box.appendChild(d);
+  }));
+})();
+
+async function applyPick(kind){
+  const size = kind === 'favicon' ? 64 : 512;
+  const prev = $(kind === 'favicon' ? 'favPreview' : 'avatarPreview');
+  try {
+    statusOf(kind, '处理中…');
+    const dataUrl = await squareDataUrl(lastPick[kind], size, bias[kind]);
+    prev.src = dataUrl;
+    statusOf(kind, '上传中…');
+    const r = await api('/api/image', { dataUrl, kind });
+    statusOf(kind, '已换成 ' + r.url + ' —— 去「发布上线」点一下才会上线');
+    toast('换好了，记得发布上线');
+    setTimeout(() => load(true), 400);
+  } catch (e) {
+    statusOf(kind, '失败：' + e.message, true);
+    toast('失败：' + e.message);
+  }
+}
+
+function pickFile(inputId, kind, btnId){
+  const input = $(inputId);
+  input.onchange = () => {
+    const f = input.files[0];
+    if (!f) return;
+    lastPick[kind] = f;
+    if (kind === 'avatar') $('biasBox').classList.remove('hide');
+    applyPick(kind);
+    input.value = '';
+  };
+  $(btnId).onclick = () => input.click();
+}
+pickFile('avatarFile', 'avatar', 'uploadAvatar');
+pickFile('favFile', 'favicon', 'uploadFav');
+
+$('newPost').onclick = newPost;
+
+$('savePost').onclick = async () => {
+  try {
+    const r = await api('/api/post', {
+      file: state.current ? state.current.file : '',
+      slug: $('pSlug').value || $('pTitle').value,
+      title: $('pTitle').value,
+      date: $('pDate').value,
+      tags: $('pTags').value,
+      categories: $('pCats').value,
+      cover: $('pCover').value,
+      description: $('pDesc').value,
+      body: $('pBody').value
+    });
+    state.posts = r.posts;
+    state.current = r.posts.find(p => p.file === r.file) || null;
+    renderPosts();
+    $('postHint').textContent = '已保存：' + r.file;
+    toast('文章已保存');
+    load(true);
+  } catch (e) { toast('失败：' + e.message); }
+};
+
+$('delPost').onclick = async () => {
+  if (!state.current) return;
+  if (!confirm('确定删掉《' + (state.current.title || state.current.file) + '》？')) return;
+  try {
+    const r = await api('/api/post/delete', { file: state.current.file });
+    state.posts = r.posts; state.current = null;
+    renderPosts(); newPost(); toast('已删除');
+    load();
+  } catch (e) { toast('失败：' + e.message); }
+};
+
+$('doPublish').onclick = async () => {
+  const btn = $('doPublish'); btn.disabled = true; btn.textContent = '推送中…';
+  try {
+    const r = await api('/api/publish', { message: $('msg').value || 'update from admin panel' });
+    const log = $('log'); log.classList.remove('hide'); log.textContent = r.log;
+    toast(r.ok ? '推送成功，Vercel 正在重建（约 60 秒）' : '推送失败，看下面的日志');
+    load();
+  } catch (e) { toast('失败：' + e.message); }
+  btn.disabled = false; btn.textContent = '发布上线';
+};
+
+$('doPreview').onclick = async () => {
+  try {
+    const r = await api('/api/preview', {});
+    toast(r.msg);
+    setTimeout(() => window.open('http://localhost:4000', '_blank'), 900);
+  } catch (e) { toast('失败：' + e.message); }
+};
+
+$('savePat').onclick = async () => {
+  try {
+    await api('/api/pat', { token: $('pat').value });
+    toast('令牌已保存');
+    $('pat').value = '';
+    load();
+  } catch (e) { toast('失败：' + e.message); }
+};
+
+load();
+</script>
+</body>
+</html>
