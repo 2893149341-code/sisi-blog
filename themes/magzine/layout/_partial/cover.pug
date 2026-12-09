@@ -1,5 +1,5 @@
 //- 博客全屏启动流体封面组件 (WebGL水波纹 + 波形文字 + 轮播)
-if theme.cover && theme.cover.enable
+if theme.cover && theme.cover.enable && is_home()  //- 只让首页有封面，文章页直接进正文
   #blog-cover.blog-cover
     //- WebGL 水波纹画布底层
     .cover-bg#cover-bg-container

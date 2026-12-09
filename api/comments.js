@@ -31,6 +31,13 @@ const hourCount = new Map();
 
 const md5 = (s) => crypto.createHash('md5').update(String(s)).digest('hex');
 
+// 统一页面路径：前后斜杠都归一，避免 /a/b/ 和 a/b 被当成两篇文章
+function normPath(p) {
+  const s = String(p == null ? '' : p).split('?')[0].split('#')[0];
+  const t = s.replace(/^\/+/, '').replace(/\/+$/, '');
+  return '/' + t;
+}
+
 function json(res, code, obj) {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -118,13 +125,13 @@ module.exports = async (req, res) => {
   }
 
   const url = new URL(req.url, 'http://localhost');
-  const pagePath = clean(url.searchParams.get('path') || '/', 200) || '/';
+  const pagePath = normPath(clean(url.searchParams.get('path') || '/', 200));
 
   try {
     if (req.method === 'GET') {
       const c = await load(false);
       const list = c.list
-        .filter((x) => x.path === pagePath)
+        .filter((x) => normPath(x.path) === pagePath)
         .map((x) => ({
           id: x.id,
           nick: x.nick,
@@ -161,7 +168,7 @@ module.exports = async (req, res) => {
       const nick = clean(body.nick, MAX_NICK);
       const mail = clean(body.mail, 60);
       const text = clean(body.text, MAX_TEXT);
-      const postPath = clean(body.path || pagePath, 200) || '/';
+      const postPath = normPath(clean(body.path || pagePath, 200));
 
       if (!nick) return json(res, 400, { ok: false, msg: '昵称不能为空' });
       if (!text) return json(res, 400, { ok: false, msg: '内容不能为空' });
@@ -196,7 +203,7 @@ module.exports = async (req, res) => {
 
       return json(res, 200, {
         ok: true,
-        total: list.filter((x) => x.path === postPath).length,
+        total: list.filter((x) => normPath(x.path) === postPath).length,
         comment: {
           id: item.id,
           nick: item.nick,
