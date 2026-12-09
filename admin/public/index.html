@@ -118,6 +118,9 @@
       </div>
       <label>打字机台词（一行一句，首页会循环打字）</label>
       <textarea id="typing" rows="5"></textarea>
+      <label>评论服务地址（Waline serverURL，填了就切「访客可注册登录」的评论区；留空 = 用 Giscus）</label>
+      <input type="text" id="walineUrl" placeholder="https://sisi-waline-xxxx.vercel.app">
+      <div class="hint" id="commentHint"></div>
       <div class="actions">
         <button class="btn" id="saveSite">保存这几项</button>
         <span class="hint">保存只改本地文件；要上线还得去「发布上线」点一下</span>
@@ -428,6 +431,10 @@ async function load(keepPost){
   $('keywords').value = s.site.keywords || '';
   $('author').value = s.site.author || '';
   $('typing').value = (s.typing || []).join('\n');
+  $('walineUrl').value = (s.comments && s.comments.url) || '';
+  $('commentHint').textContent = s.comments && s.comments.url
+    ? '当前正在用 Waline（访客可注册/登录）'
+    : '当前用 Giscus（访客需要 GitHub 账号；填上 Waline 地址就换成免注册登录的）';
   $('avatarPreview').src = s.avatar + '?t=' + Date.now();
   $('favPreview').src = s.favicon + '?t=' + Date.now();
   $('badgePat').textContent = s.hasPat ? '令牌：已保存' : '令牌：未设置';
@@ -709,6 +716,7 @@ $('saveSite').onclick = async () => {
       title: $('title').value, subtitle: $('subtitle').value,
       description: $('description').value, keywords: $('keywords').value,
       author: $('author').value,
+      walineUrl: $('walineUrl').value,
       typing: $('typing').value.split('\n').map(s => s.trim()).filter(Boolean)
     });
     toast('已保存，记得去「发布上线」');

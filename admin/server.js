@@ -402,8 +402,54 @@ function readPlayer() {
   };
 }
 
-function writeBlockKey(lines, blk, key, value) {
-  for (let i = blk.start + 1; i < blk.end; i++) {
+// ===== 评论区：Waline 地址写回配置，并自动切换评论类型 =====
+function saveWaline(u) {
+  if (!fs.existsSync(MCFG)) return false;
+  let lines = fs.readFileSync(MCFG, 'utf8').split(/\r?\n/);
+  const cIdx = lines.findIndex(l => /^comments:\s*$/.test(l));
+  if (cIdx < 0) return false;
+  const url = String(u || '').trim();
+  // 1) type 行
+  for (let i = cIdx + 1; i < lines.length && !/^\S/.test(lines[i]); i++) {
+    if (/^\s{2}type\s*:/.test(lines[i])) {
+      lines[i] = '  type: ' + (url ? 'waline' : 'giscus') + '  # disqus, gitalk, valine, twikoo, giscus, waline';
+      break;
+    }
+  }
+  // 2) waline.server_url 行
+  let wIdx = lines.findIndex((l, i) => i > cIdx && /^\s{2}waline\s*:\s*$/.test(l));
+  if (wIdx < 0) {
+    const tIdx = lines.findIndex((l, i) => i > cIdx && /^\s{2}type\s*:/.test(l));
+    if (tIdx > 0) { lines.splice(tIdx + 1, 0, '  waline:', '    server_url: ""'); wIdx = tIdx + 1; }
+  }
+  if (wIdx > 0) {
+    let done = false;
+    for (let i = wIdx + 1; i < lines.length; i++) {
+      if (/^\s{2}\S/.test(lines[i])) break;
+      if (/^\s{4}server_url\s*:/.test(lines[i])) {
+        lines[i] = '    server_url: ' + JSON.stringify(url);
+        done = true;
+        break;
+      }
+    }
+    if (!done) lines.splice(wIdx + 1, 0, '    server_url: ' + JSON.stringify(url));
+  }
+  fs.writeFileSync(MCFG, lines.join('\n'), 'utf8');
+  return true;
+}
+
+function readWaline() {
+  if (!fs.existsSync(MCFG)) return { url: '', type: '' };
+  const c = fs.readFileSync(MCFG, 'utf8');
+  const m = c.match(/^\s{2}waline:\s*$[\s\S]{0,400}?^\s{4}server_url\s*:\s*(.*)$/m);
+  const t = c.match(/^\s{2}type\s*:\s*(\S+)/m);
+  return {
+    url: m ? m[1].trim().replace(/^["']|["']$/g, '') : '',
+    type: t ? t[1] : ''
+  };
+}
+
+function writeBlockKey(lines, blk, key, value) {  for (let i = blk.start + 1; i < blk.end; i++) {
     if (new RegExp('^\\s{2}' + key + '\\s*:').test(lines[i])) {
       lines[i] = '  ' + key + ': ' + value;
       return true;
@@ -656,6 +702,7 @@ const server = http.createServer((req, res) => {
       },
       posts: listPosts(),
       themes: listThemes(),
+      comments: readWaline(),
       git: gitStatus(),
       hasPat: !!pat(),
       proxy: PROXY
@@ -682,6 +729,8 @@ const server = http.createServer((req, res) => {
           if (typeof data[k] === 'string') c = setYamlLine(c, k, yamlEscape(data[k]));
         });
         write(CFG, c);
+        // 评论区：填了 Waline 地址就切到 waline（访客可注册登录），空着就退回 giscus
+        if (typeof data.walineUrl === 'string') saveWaline(data.walineUrl.trim());
         if (Array.isArray(data.typing)) {
           let b = read(BCFG);
           b = setTyping(b, data.typing);
